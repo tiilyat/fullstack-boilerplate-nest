@@ -7,16 +7,16 @@ import { TasksRepository } from './tasks.repository';
 export class TasksService {
   constructor(private readonly tasksRepository: TasksRepository) {}
 
-  create(createTaskDto: CreateTaskDto) {
-    return this.tasksRepository.create(createTaskDto);
+  create(createTaskDto: CreateTaskDto, userId: string) {
+    return this.tasksRepository.create(createTaskDto, userId);
   }
 
-  findAll() {
-    return this.tasksRepository.findAll();
+  findAll(userId: string) {
+    return this.tasksRepository.findAllByUser(userId);
   }
 
-  async findOne(id: string) {
-    const task = await this.tasksRepository.findById(id);
+  async findOne(id: string, userId: string) {
+    const task = await this.tasksRepository.findByIdAndUser(id, userId);
 
     if (!task) {
       throw new NotFoundException(`Task #${id} not found`);
@@ -25,13 +25,18 @@ export class TasksService {
     return task;
   }
 
-  async update(id: string, updateTaskDto: UpdateTaskDto) {
-    await this.findOne(id);
-    return this.tasksRepository.update(id, updateTaskDto);
+  async update(id: string, userId: string, updateTaskDto: UpdateTaskDto) {
+    await this.findOne(id, userId);
+    return this.tasksRepository.update(id, userId, updateTaskDto);
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
-    return this.tasksRepository.delete(id);
+  async toggleCompleted(id: string, userId: string, completed: boolean) {
+    await this.findOne(id, userId);
+    return this.tasksRepository.toggleCompleted(id, userId, completed);
+  }
+
+  async remove(id: string, userId: string) {
+    await this.findOne(id, userId);
+    return this.tasksRepository.delete(id, userId);
   }
 }

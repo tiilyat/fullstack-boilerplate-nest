@@ -7,25 +7,33 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 export class TasksRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: CreateTaskDto) {
-    return this.prisma.task.create({ data });
+  create(data: CreateTaskDto, userId: string) {
+    return this.prisma.task.create({ data: { ...data, userId } });
   }
 
-  findAll() {
+  findAllByUser(userId: string) {
     return this.prisma.task.findMany({
+      where: { userId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  findById(id: string) {
-    return this.prisma.task.findUnique({ where: { id } });
+  findByIdAndUser(id: string, userId: string) {
+    return this.prisma.task.findFirst({ where: { id, userId } });
   }
 
-  update(id: string, data: UpdateTaskDto) {
-    return this.prisma.task.update({ where: { id }, data });
+  update(id: string, userId: string, data: UpdateTaskDto) {
+    return this.prisma.task.update({ where: { id, userId }, data });
   }
 
-  delete(id: string) {
-    return this.prisma.task.delete({ where: { id } });
+  toggleCompleted(id: string, userId: string, completed: boolean) {
+    return this.prisma.task.update({
+      where: { id, userId },
+      data: { completed },
+    });
+  }
+
+  delete(id: string, userId: string) {
+    return this.prisma.task.delete({ where: { id, userId } });
   }
 }

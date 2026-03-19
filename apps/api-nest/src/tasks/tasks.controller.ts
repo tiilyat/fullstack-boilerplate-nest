@@ -17,9 +17,12 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { Session } from '@thallesp/nestjs-better-auth';
+import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { ToggleCompletedDto } from './dto/toggle-completed.dto';
 import { Task } from './entities/task.entity';
 
 @ApiTags('tasks')
@@ -30,23 +33,29 @@ export class TasksController {
   @Post()
   @ApiOperation({ summary: 'Create a new task' })
   @ApiCreatedResponse({ type: Task })
-  create(@Body() createTaskDto: CreateTaskDto) {
-    return this.tasksService.create(createTaskDto);
+  create(
+    @Session() session: UserSession,
+    @Body() createTaskDto: CreateTaskDto,
+  ) {
+    return this.tasksService.create(createTaskDto, session.user.id);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all tasks' })
   @ApiOkResponse({ type: [Task] })
-  findAll() {
-    return this.tasksService.findAll();
+  findAll(@Session() session: UserSession) {
+    return this.tasksService.findAll(session.user.id);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a task by id' })
   @ApiOkResponse({ type: Task })
   @ApiNotFoundResponse({ description: 'Task not found' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.tasksService.findOne(id);
+  findOne(
+    @Session() session: UserSession,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.tasksService.findOne(id, session.user.id);
   }
 
   @Patch(':id')
@@ -54,17 +63,33 @@ export class TasksController {
   @ApiOkResponse({ type: Task })
   @ApiNotFoundResponse({ description: 'Task not found' })
   update(
+    @Session() session: UserSession,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateTaskDto: UpdateTaskDto,
   ) {
-    return this.tasksService.update(id, updateTaskDto);
+    return this.tasksService.update(id, session.user.id, updateTaskDto);
+  }
+
+  @Patch(':id/completed')
+  @ApiOperation({ summary: 'Toggle task completion status' })
+  @ApiOkResponse({ type: Task })
+  @ApiNotFoundResponse({ description: 'Task not found' })
+  toggleCompleted(
+    @Session() session: UserSession,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ToggleCompletedDto,
+  ) {
+    return this.tasksService.toggleCompleted(id, session.user.id, dto.completed);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a task' })
   @ApiNotFoundResponse({ description: 'Task not found' })
-  async remove(@Param('id', ParseUUIDPipe) id: string) {
-    await this.tasksService.remove(id);
+  async remove(
+    @Session() session: UserSession,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    await this.tasksService.remove(id, session.user.id);
   }
 }

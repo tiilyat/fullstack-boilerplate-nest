@@ -18,6 +18,9 @@ export class Task {
   description: string | null;
 
   @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
   createdAt: Date;
 
   @ApiProperty()
