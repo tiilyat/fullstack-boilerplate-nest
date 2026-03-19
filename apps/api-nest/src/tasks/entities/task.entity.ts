@@ -10,7 +10,11 @@ export class Task {
   @ApiProperty({ example: false })
   completed: boolean;
 
-  @ApiPropertyOptional({ example: 'Milk, eggs, bread' })
+  @ApiPropertyOptional({
+    example: 'Milk, eggs, bread',
+    type: 'string',
+    nullable: true,
+  })
   description: string | null;
 
   @ApiProperty()
