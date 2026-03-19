@@ -1,71 +1,152 @@
-# API — Backend Rules
+# CLAUDE.md — API Nest
 
-## Stack
+## Overview
 
-- **Framework**: Hono 4.11+ (lightweight, edge-first web framework)
-- **Runtime**: Node.js with @hono/node-server
-- **Database**: PostgreSQL with Drizzle ORM 0.45+
-- **Auth**: better-auth 1.4+ with session-based authentication
-- **Validation**: Zod 4.3+ schemas via @hono/zod-validator
-- **Language**: TypeScript 5.9+ (strict mode)
+NestJS backend in a Turbo monorepo. Prisma ORM + PostgreSQL, better-auth via `@thallesp/nestjs-better-auth`, Swagger docs.
 
-## Key Directories
+## Architecture
 
 ```
 src/
-├── index.ts              # Entry point, env validation, server startup
-├── server.ts             # Hono app, middleware, route registration
-├── db/
-│   ├── db.ts             # Drizzle client setup
-│   └── schema.ts         # Database schema definitions
-├── lib/
-│   ├── auth.ts           # better-auth configuration
-│   └── env.ts            # Environment variable validation
-├── middleware/
-│   └── auth.middleware.ts # Auth middleware for protected routes
-└── module/
-    ├── module.routes.ts       # Module route definitions
-    ├── module.controllers.ts  # Request/response handlers
-    ├── module.service.ts      # Business logic
-    ├── module.storage.ts      # Database queries
-    ├── module.schemas.ts      # Zod schemas
-    └── module.types.ts        # TypeScript types
+├── common/                    # Shared infrastructure
+│   ├── dto/                   # PaginationQueryDto
+│   ├── filters/               # AllExceptionsFilter (global)
+│   ├── interfaces/            # PaginatedResponse, PaginationMeta
+│   ├── middleware/             # RequestIdMiddleware
+│   └── utils/                 # paginate()
+├── config/                    # App config + env validation
+├── health/                    # Health check module (@nestjs/terminus)
+├── lib/                       # Auth setup (better-auth)
+├── tasks/                     # Reference feature module
+│   ├── dto/                   # CreateTaskDto, UpdateTaskDto, ToggleCompletedDto
+│   ├── entities/              # Task (Swagger entity)
+│   ├── tasks.controller.ts    # REST endpoints
+│   ├── tasks.service.ts       # Business logic
+│   └── tasks.repository.ts   # Prisma data access (soft delete)
+├── prisma.service.ts          # PrismaClient wrapper + transaction()
+├── prisma.module.ts           # Global Prisma module
+├── app.module.ts              # Root module (Logger, Throttler, middleware)
+└── main.ts                    # Bootstrap (helmet, filters, pipes, CORS, Swagger)
 ```
 
-### Environment Variables (.env)
+## Key Patterns
 
-Required variables (see .env.example):
+### Module Structure: Controller → Service → Repository
+
+- **Controller**: HTTP layer, validation (`@Body`, `@Param`, `@Query`), Swagger decorators, auth via `@Session()`
+- **Service**: Business logic, throws `NotFoundException` etc.
+- **Repository**: Prisma queries only, no business logic
+
+### Auth
+
+`@thallesp/nestjs-better-auth` protects all routes by default.
+- `@AllowAnonymous()` — make a route public
+- `@OptionalAuth()` — auth is optional
+- `@Session() session: UserSession` — get current user
+
+### Error Handling
+
+Global `AllExceptionsFilter` in `main.ts`:
+- `HttpException` → preserves status + message
+- Prisma `P2002` → 409 Conflict
+- Prisma `P2025` → 404 Not Found
+- Prisma `P2003`/`P2014` → 400 Bad Request
+- Unknown errors → 500 (logged with stack trace)
+
+Response format: `{ statusCode, message, error, timestamp, path }`
+
+### Pagination
+
+For list endpoints, use `PaginationQueryDto` + `paginate()`:
+
+```typescript
+// Controller
+@Get()
+@ApiOkResponse({ type: PaginatedItemsResponse }) // createPaginatedResponseType(Item)
+findAll(@Session() session: UserSession, @Query() query: PaginationQueryDto) {
+  return this.service.findAll(session.user.id, query);
+}
+
+// Service
+async findAll(userId: string, query: PaginationQueryDto) {
+  const [data, total] = await Promise.all([
+    this.repo.findAllByUser(userId, query.skip, query.limit),
+    this.repo.countByUser(userId),
+  ]);
+  return paginate({ data, total, query });
+}
+```
+
+Response: `{ data: T[], meta: { page, limit, total, totalPages, hasNextPage, hasPreviousPage } }`
+
+### Soft Delete
+
+Models with `deletedAt` column use soft delete pattern:
+- Repository `delete()` sets `deletedAt = new Date()` instead of removing the row
+- All find/count queries include `deletedAt: null` filter
+- Add `deletedAt DateTime? @map("deleted_at")` to Prisma schema for new models
+
+### Transactions
+
+```typescript
+// In a service
+await this.prisma.transaction(async (tx) => {
+  await tx.task.create({ data: { ... } });
+  await tx.task.update({ where: { ... }, data: { ... } });
+});
+```
+
+Type: `PrismaTransaction` (exported from `prisma.service.ts`)
+
+### Logging
+
+`nestjs-pino` with structured JSON logs in production, `pino-pretty` in development.
+- Request ID auto-attached via `X-Request-Id` header (generated by `RequestIdMiddleware`)
+- Use `Logger` from `@nestjs/common` in services — it routes through Pino
+
+### Security
+
+- `helmet()` — security HTTP headers
+- `@nestjs/throttler` — rate limiting (60 req/min default)
+- Auth guard — all routes protected by default
+
+### Health Check
+
+`GET /api/health` — public endpoint (`@AllowAnonymous`), checks Prisma DB connection. Used by Docker/K8s.
+
+### Validation
+
+Global `ValidationPipe` with `whitelist: true, transform: true`. Use `class-validator` decorators in DTOs.
+
+### Swagger
+
+Available at `/api`. Entity classes in `entities/` with `@ApiProperty`. For paginated responses use `createPaginatedResponseType(Entity)`.
+
+## Adding a New Module
+
+1. Create module directory: `src/<name>/`
+2. Create files: `<name>.controller.ts`, `<name>.service.ts`, `<name>.repository.ts`, `<name>.module.ts`
+3. Create `dto/` with Create/Update DTOs (class-validator decorators)
+4. Create `entities/` with Swagger entity class (include `deletedAt` if soft-deletable)
+5. Add `deletedAt: null` filter to all find/count queries in repository
+6. Add list endpoint with `PaginationQueryDto` + `paginate()`
+7. Import module in `app.module.ts`
+8. PrismaService is globally available (no need to import PrismaModule)
+
+## Commands
 
 ```bash
-PORT=8000                           # API server port
-BETTER_AUTH_SECRET=<32+ chars>      # Auth encryption key
-BETTER_AUTH_URL=http://localhost:8000 # Auth callback URL
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/app       # SQLite database file
-CORS_ALLOW_ORIGINS=http://localhost:5173
+pnpm dev          # Start with --watch
+pnpm build        # Compile
+pnpm test         # Jest unit tests
+pnpm lint         # ESLint --fix
 ```
 
-## Development
+## Key Files
 
-### Scripts
-
-```bash
-pnpm dev          # Watch mode with hot reload (tsx + tsc)
-pnpm build        # Compile TypeScript to dist/
-pnpm start        # Run production build
-pnpm type-check   # Type check without build
-pnpm lint       # Lint code
-pnpm format     # Format code
-```
-
-## Further Reading
-
-**IMPORTANT:** Before starting any task, identify which docs below are relevant and read them first. Load the full context before making changes.
-
-- `.agent_docs/testing.md` - writing new tests, testing strategies
-
-## References
-
-- [Hono Documentation](https://hono.dev/llms.txt)
-- [Drizzle ORM](https://orm.drizzle.team/llms.txt)
-- [better-auth](https://www.better-auth.com/llms.txt)
-- [Zod](https://zod.dev/llms.txt)
+- `prisma/schema.prisma` — Database schema
+- `prisma/auth.prisma` — Better-auth generated schema
+- `.env` — Environment variables (DATABASE_URL, BETTER_AUTH_SECRET, etc.)
+- `generated/prisma/client` — Generated Prisma client
+- `Dockerfile` — Multi-stage production build
+- `docker-compose.yml` (root) — Full stack orchestration
