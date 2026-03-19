@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class Task {
@@ -17,7 +18,7 @@ export class Task {
   })
   description: string | null;
 
-  @ApiProperty()
+  @Exclude()
   userId: string;
 
   @ApiProperty()
@@ -25,4 +26,11 @@ export class Task {
 
   @ApiProperty()
   updatedAt: Date;
+
+  @Exclude()
+  deletedAt: Date | null;
+
+  constructor(partial: Partial<Task>) {
+    Object.assign(this, partial);
+  }
 }

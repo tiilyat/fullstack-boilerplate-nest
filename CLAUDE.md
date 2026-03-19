@@ -48,5 +48,6 @@ pnpm type-check
 
 ## References
 
-- See `apps/api/CLAUDE.md` for backend-specific details
+- See `apps/api/CLAUDE.md` for Hono backend details
+- See `apps/api-nest/CLAUDE.md` for NestJS backend details
 - See `apps/web/CLAUDE.md` for frontend-specific details

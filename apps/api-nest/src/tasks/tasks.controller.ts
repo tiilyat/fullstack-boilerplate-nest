@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import {
   ApiCreatedResponse,
@@ -19,11 +20,15 @@ import {
 } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import type { UserSession } from '@thallesp/nestjs-better-auth';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { createPaginatedResponseType } from '../common/interfaces/paginated-response.interface';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { ToggleCompletedDto } from './dto/toggle-completed.dto';
 import { Task } from './entities/task.entity';
+
+const PaginatedTasksResponse = createPaginatedResponseType(Task);
 
 @ApiTags('tasks')
 @Controller('tasks')
@@ -42,9 +47,9 @@ export class TasksController {
 
   @Get()
   @ApiOperation({ summary: 'Get all tasks' })
-  @ApiOkResponse({ type: [Task] })
-  findAll(@Session() session: UserSession) {
-    return this.tasksService.findAll(session.user.id);
+  @ApiOkResponse({ type: PaginatedTasksResponse })
+  findAll(@Session() session: UserSession, @Query() query: PaginationQueryDto) {
+    return this.tasksService.findAll(session.user.id, query);
   }
 
   @Get(':id')
@@ -79,7 +84,11 @@ export class TasksController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ToggleCompletedDto,
   ) {
-    return this.tasksService.toggleCompleted(id, session.user.id, dto.completed);
+    return this.tasksService.toggleCompleted(
+      id,
+      session.user.id,
+      dto.completed,
+    );
   }
 
   @Delete(':id')

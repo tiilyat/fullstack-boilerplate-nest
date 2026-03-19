@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { paginate } from '../common/utils/paginate';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TasksRepository } from './tasks.repository';
@@ -11,8 +13,12 @@ export class TasksService {
     return this.tasksRepository.create(createTaskDto, userId);
   }
 
-  findAll(userId: string) {
-    return this.tasksRepository.findAllByUser(userId);
+  async findAll(userId: string, query: PaginationQueryDto) {
+    const [data, total] = await Promise.all([
+      this.tasksRepository.findAllByUser(userId, query.skip, query.limit),
+      this.tasksRepository.countByUser(userId),
+    ]);
+    return paginate({ data, total, query });
   }
 
   async findOne(id: string, userId: string) {
