@@ -17,15 +17,15 @@ export class TasksRepository {
     });
   }
 
-  findById(id: number) {
+  findById(id: string) {
     return this.prisma.task.findUnique({ where: { id } });
   }
 
-  update(id: number, data: UpdateTaskDto) {
+  update(id: string, data: UpdateTaskDto) {
     return this.prisma.task.update({ where: { id }, data });
   }
 
-  delete(id: number) {
+  delete(id: string) {
     return this.prisma.task.delete({ where: { id } });
   }
 }

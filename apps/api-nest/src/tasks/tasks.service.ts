@@ -15,7 +15,7 @@ export class TasksService {
     return this.tasksRepository.findAll();
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     const task = await this.tasksRepository.findById(id);
 
     if (!task) {
@@ -25,12 +25,12 @@ export class TasksService {
     return task;
   }
 
-  async update(id: number, updateTaskDto: UpdateTaskDto) {
+  async update(id: string, updateTaskDto: UpdateTaskDto) {
     await this.findOne(id);
     return this.tasksRepository.update(id, updateTaskDto);
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     await this.findOne(id);
     return this.tasksRepository.delete(id);
   }
