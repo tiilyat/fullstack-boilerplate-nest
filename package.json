@@ -1,0 +1,22 @@
+{
+  "name": "fullstack-boilerplate",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "prepare": "husky",
+    "turbo": "turbo",
+    "type-check": "turbo run type-check",
+    "lint": "turbo run lint"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.11.0",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "turbo": "^2.7.4"
+  }
+}

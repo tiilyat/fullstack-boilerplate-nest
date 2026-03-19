@@ -1,0 +1,64 @@
+{
+  "name": "@fullstack-boilerplate/api",
+  "type": "module",
+  "exports": {
+    "./client": {
+      "import": {
+        "type": "./dist/src/client.d.ts",
+        "default": "./dist/src/client.js"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "pnpm --filter @fullstack-boilerplate/api --parallel \"/^dev:.*/\"",
+    "dev:watch": "tsx watch --env-file=.env src/index.ts",
+    "dev:build": "tsc -p tsconfig.build.json --watch",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file=.env dist/index.js",
+    "type-check": "tsc --noEmit",
+    "lint": "run-s lint:*",
+    "lint:oxlint": "oxlint . --fix",
+    "lint:eslint": "eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli src/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "vitest run --project e2e",
+    "test:unit": "vitest run --project unit",
+    "migration:create": "drizzle-kit generate",
+    "migration:migrate": "drizzle-kit migrate",
+    "create-admin": "tsx scripts/create-admin.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.11",
+    "@hono/zod-validator": "^0.7.6",
+    "@libsql/client": "^0.17.0",
+    "@types/pg": "^8.18.0",
+    "better-auth": "^1.5.5",
+    "better-sqlite3": "^12.8.0",
+    "dotenv": "^17.3.1",
+    "drizzle-orm": "^0.45.1",
+    "hono": "~4.11.3",
+    "hono-rate-limiter": "^0.5.3",
+    "pg": "^8.20.0",
+    "tsx": "^4.21.0",
+    "vitest": "^4.1.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.3.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^25.5.0",
+    "drizzle-kit": "^0.31.9",
+    "eslint": "^10.0.3",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-oxlint": "~1.56.0",
+    "globals": "^17.4.0",
+    "npm-run-all2": "^8.0.4",
+    "oxlint": "~1.56.0",
+    "prettier": "^3.8.1",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.57.1"
+  }
+}
