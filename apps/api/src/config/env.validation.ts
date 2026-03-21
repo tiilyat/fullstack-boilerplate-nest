@@ -1,6 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import {
   IsNumber,
+  IsOptional,
   IsString,
   Min,
   MinLength,
@@ -27,6 +28,24 @@ export class EnvironmentVariables {
 
   @IsString()
   CORS_ALLOW_ORIGINS: string;
+
+  @IsString()
+  SMTP_HOST: string;
+
+  @IsNumber()
+  @Min(1)
+  SMTP_PORT: number;
+
+  @IsString()
+  SMTP_FROM: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_USER?: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_PASS?: string;
 }
 
 export function validate(config: Record<string, unknown>) {

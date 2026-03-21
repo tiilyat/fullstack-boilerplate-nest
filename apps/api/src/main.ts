@@ -19,7 +19,17 @@ async function bootstrap() {
   const port = configService.get<number>('app.port', 8000);
   const corsOrigins = configService.get<string[]>('app.cors.allowOrigins', []);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          'script-src': ["'self'", "'unsafe-inline'", 'cdn.jsdelivr.net'],
+          'worker-src': ["'self'", 'blob:'],
+        },
+      },
+    }),
+  );
   app.enableCors({
     origin: corsOrigins,
     credentials: true,

@@ -49,6 +49,9 @@ services:
       - NODE_ENV=production
       - PORT=8000
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/app
+      - SMTP_HOST=mailhog
+      - SMTP_PORT=1025
+      - SMTP_FROM=noreply@app.local
     env_file:
       - apps/api/.env
     depends_on:
@@ -60,6 +63,14 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
+    restart: unless-stopped
+
+  # MailHog — local SMTP server with web UI
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
     restart: unless-stopped
 
 # Volumes for persistent data
