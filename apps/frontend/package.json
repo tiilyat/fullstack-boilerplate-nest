@@ -14,7 +14,8 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint --fix --cache",
     "format": "prettier --check .",
-    "check": "prettier --write . && run-s lint:*"
+    "check": "prettier --write . && run-s lint:*",
+    "generate:api-types": "pnpm dlx openapi-typescript http://localhost:8000/api-json --output src/lib/api/types.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",

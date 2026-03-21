@@ -4,14 +4,14 @@
 
 A modern fullstack TypeScript application built as a Turbo monorepo with:
 
-- **Backend**: Hono API with PostgreSQL/Drizzle ORM and better-auth
-- **Frontend**: Vue 3 + Vite with Nuxt UI components
+- **Backend**: NestJS
+- **Frontend**: React + Vite
 - **Monorepo**: Turbo + pnpm workspaces
 
 ```
 ├── apps/
-│   ├── api/    # Backend (Hono + PostgreSQL)
-│   └── web/    # Frontend (Vue 3 + Vite)
+│   ├── api/    # Backend (NestJS)
+│   └── frontend/    # Frontend (React + Vite)
 ```
 
 ## Setup & Run
@@ -48,6 +48,5 @@ pnpm type-check
 
 ## References
 
-- See `apps/api/CLAUDE.md` for Hono backend details
-- See `apps/api-nest/CLAUDE.md` for NestJS backend details
+- See `apps/api/CLAUDE.md` for NestJS backend details
 - See `apps/web/CLAUDE.md` for frontend-specific details

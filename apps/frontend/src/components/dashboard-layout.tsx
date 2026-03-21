@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
-import { Link, Outlet, useMatches } from '@tanstack/react-router'
+import { Link, Outlet } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import { Home, ListTodo, PanelLeft, Users } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
-import { useAuthUser } from '#/hooks/use-auth'
-import { UserMenu } from '#/components/user-menu'
 import { Button } from '#/components/ui/button'
+import { UserMenu } from '#/components/user-menu'
+import { useAuthUser } from '#/hooks/use-auth'
 import { cn } from '#/lib/utils'
 
 type NavItem = { to: string; label: string; icon: LucideIcon; adminOnly?: boolean }
@@ -19,20 +19,12 @@ const navItems: NavItem[] = [
 export function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const { data: authUser } = useAuthUser()
-  const matches = useMatches()
   const isAdmin = authUser?.user.role === 'admin'
 
   const visibleNavItems = useMemo(
     () => navItems.filter((item) => !item.adminOnly || isAdmin),
     [isAdmin],
   )
-
-  function isActive(to: string) {
-    return matches.some((match) => {
-      if (to === '/') return match.fullPath === '/'
-      return match.fullPath.startsWith(to)
-    })
-  }
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -67,7 +59,6 @@ export function DashboardLayout() {
               to={to}
               className={cn(
                 'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
-                isActive(to) && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
                 collapsed && 'justify-center',
               )}
             >

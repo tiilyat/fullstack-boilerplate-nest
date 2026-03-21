@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, Loader2 } from 'lucide-react'
+import { useState } from 'react'
 
-import { useRegisterEmail } from '#/hooks/use-auth'
 import { Alert, AlertDescription } from '#/components/ui/alert'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#/components/ui/card'
 import { Input } from '#/components/ui/input'
 import { Label } from '#/components/ui/label'
+import { useRegisterEmail } from '#/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth/sign-up')({
   component: SignUpPage,
@@ -108,7 +108,11 @@ function SignUpPage() {
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link to="/sign-in" className="text-primary font-medium hover:underline">
+            <Link
+              to="/sign-in"
+              className="text-primary font-medium hover:underline"
+              search={{ redirectTo: '' }}
+            >
               Sign in
             </Link>
           </p>

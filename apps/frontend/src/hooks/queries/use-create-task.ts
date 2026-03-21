@@ -1,25 +1,20 @@
-import apiClient from '#/lib/api-client'
-import type { InferRequestType, InferResponseType } from '@fullstack-boilerplate/api/client'
+import { tasksEndpoints } from '#/lib/adapters/api/endpoints/tasks'
+import type { components } from '#/lib/adapters/api/types'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-const $post = apiClient.api.v1.tasks.$post
+type Task = components['schemas']['Task']
+type CreateTaskDto = components['schemas']['CreateTaskDto']
 
 export default function useCreateTask() {
   const queryClient = useQueryClient()
-  return useMutation<
-    InferResponseType<typeof $post>,
-    Error,
-    InferRequestType<typeof $post>['json']
-  >({
+  return useMutation<Task, Error, CreateTaskDto>({
     mutationFn: async (task) => {
-      const res = await $post({
-        json: task,
-      })
-      return res.json()
+      const res = await tasksEndpoints.create(task)
+      return res.data
     },
     onSuccess: (task) => {
       queryClient.setQueryData(['tasks'], (oldData: unknown) => {
-        return Array.isArray(oldData) ? [...oldData, task.data] : [task.data]
+        return Array.isArray(oldData) ? [...oldData, task] : [task]
       })
     },
   })

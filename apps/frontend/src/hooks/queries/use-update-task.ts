@@ -1,36 +1,20 @@
-import apiClient from '#/lib/api-client'
-import type { Task } from '#/types/task'
-import type { InferRequestType, InferResponseType } from '@fullstack-boilerplate/api/client'
+import { tasksEndpoints } from '#/lib/adapters/api/endpoints/tasks'
+import type { components } from '#/lib/adapters/api/types'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-const $put = apiClient.api.v1.tasks[':id'].$put
+type Task = components['schemas']['Task']
+type UpdateTaskDto = components['schemas']['UpdateTaskDto']
 
 export default function useUpdateTask() {
   const queryClient = useQueryClient()
-  return useMutation<
-    InferResponseType<typeof $put>,
-    Error,
-    {
-      id: string
-      json: InferRequestType<typeof $put>['json']
-    }
-  >({
-    mutationFn: async ({ id, json }) => {
-      const res = await $put({
-        param: {
-          id,
-        },
-        json,
-      })
-      return res.json()
+  return useMutation<Task, Error, { id: string; data: UpdateTaskDto }>({
+    mutationFn: async ({ id, data }) => {
+      const res = await tasksEndpoints.update(id, data)
+      return res.data
     },
     onSuccess: (task) => {
-      if (!('data' in task)) {
-        return
-      }
-
       queryClient.setQueryData(['tasks'], (oldData: Task[]) => {
-        return oldData.map((t) => (t.id === task.data.id ? task.data : t))
+        return oldData.map((t) => (t.id === task.id ? task : t))
       })
     },
   })

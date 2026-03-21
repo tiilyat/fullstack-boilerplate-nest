@@ -5,7 +5,7 @@ import { TaskList } from '#/components/tasks/task-list'
 import useCreateTask from '#/hooks/queries/use-create-task'
 import useDeleteTask from '#/hooks/queries/use-delete-task'
 import useTasks from '#/hooks/queries/use-tasks'
-import useUpdateTask from '#/hooks/queries/use-update-task'
+import useToggleTask from '#/hooks/queries/use-toggle-task'
 import type { Task } from '#/types/task'
 
 export const Route = createFileRoute('/_dashboard/tasks')({
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_dashboard/tasks')({
 function TasksPage() {
   const { data: tasks, isLoading } = useTasks()
   const createTaskMutation = useCreateTask()
-  const updateTaskMutation = useUpdateTask()
+  const toggleTaskMutation = useToggleTask()
   const deleteTaskMutation = useDeleteTask()
 
   const handleCreateTask = (title: string) => {
@@ -23,12 +23,9 @@ function TasksPage() {
   }
 
   const handleToggleTask = (task: Task) => {
-    updateTaskMutation.mutate({
+    toggleTaskMutation.mutate({
       id: task.id,
-      json: {
-        title: task.title,
-        completed: !task.completed,
-      },
+      completed: !task.completed,
     })
   }
 
