@@ -1,9 +1,7 @@
-import { LogOut } from 'lucide-react'
+import { ChevronsUpDown, LogOut } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 
 import { useAuthUser, useLogout } from '#/hooks/use-auth'
-import { ThemeModeToggle } from '#/components/theme-mode-toggle'
-import { Button } from '#/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,9 +11,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '#/components/ui/sidebar'
 
 export function UserMenu() {
   const { data: authUser } = useAuthUser()
+  const { isMobile } = useSidebar()
   const navigate = useNavigate()
   const logout = useLogout({
     onSuccess: () => {
@@ -28,26 +33,48 @@ export function UserMenu() {
   const userInitial = userName[0].toUpperCase()
 
   return (
-    <div className="flex items-center gap-2">
-      <ThemeModeToggle />
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
-          <div className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-            {userInitial}
-          </div>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" side="top" sideOffset={8}>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{userName}</DropdownMenuLabel>
-            <DropdownMenuLabel>{userEmail}</DropdownMenuLabel>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => logout.mutate()}>
-            <LogOut className="mr-2 size-3.5" />
-            Log out
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+              />
+            }
+          >
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-xs font-medium text-primary-foreground">
+              {userInitial}
+            </div>
+            <div className="grid flex-1 text-left text-sm leading-tight">
+              <span className="truncate font-medium">{userName}</span>
+              <span className="truncate text-xs text-muted-foreground">{userEmail}</span>
+            </div>
+            <ChevronsUpDown className="ml-auto size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={isMobile ? 'bottom' : 'right'}
+            align="end"
+            sideOffset={4}
+            className="w-56"
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">{userName}</span>
+                  <span className="text-xs text-muted-foreground">{userEmail}</span>
+                </div>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => logout.mutate()}>
+              <LogOut className="mr-2 size-3.5" />
+              Log out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
   )
 }

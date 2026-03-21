@@ -49,4 +49,4 @@ pnpm type-check
 ## References
 
 - See `apps/api/CLAUDE.md` for NestJS backend details
-- See `apps/web/CLAUDE.md` for frontend-specific details
+- See `apps/frontned/CLAUDE.md` for frontend-specific details
