@@ -65,6 +65,43 @@ export function useRegisterEmail(options?: {
   })
 }
 
+export function useSendOtp(options?: {
+  onSuccess?: () => void
+  onError?: (error: Error) => void
+}) {
+  return useMutation({
+    mutationFn: async ({ email }: { email: string }) => {
+      const response = await authClient.emailOtp.sendVerificationOtp({
+        email,
+        type: 'sign-in',
+      })
+      if (response.error) {
+        throw new Error(response.error.message || 'Failed to send OTP')
+      }
+      return response
+    },
+    onSuccess: options?.onSuccess,
+    onError: options?.onError,
+  })
+}
+
+export function useVerifyOtp(options?: {
+  onSuccess?: (data: Awaited<ReturnType<typeof authClient.signIn.emailOtp>>) => void
+  onError?: (error: Error) => void
+}) {
+  return useMutation({
+    mutationFn: async ({ email, otp }: { email: string; otp: string }) => {
+      const response = await authClient.signIn.emailOtp({ email, otp })
+      if (response.error) {
+        throw new Error(response.error.message || 'Invalid OTP')
+      }
+      return response
+    },
+    onSuccess: options?.onSuccess,
+    onError: options?.onError,
+  })
+}
+
 export function useLogout(options?: { onSuccess?: () => void }) {
   const queryClient = useQueryClient()
 

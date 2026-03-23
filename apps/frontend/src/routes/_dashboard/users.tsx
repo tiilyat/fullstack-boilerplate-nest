@@ -145,7 +145,7 @@ function UsersPage() {
               <TableCell>{user.role}</TableCell>
               <TableCell>{user.emailVerified ? '\u2713' : '\u2717'}</TableCell>
               <TableCell>
-                <Badge variant={user.banned ? 'error' : 'success'}>
+                <Badge variant={user.banned ? 'destructive' : 'default'}>
                   {user.banned ? 'Banned' : 'Active'}
                 </Badge>
               </TableCell>
