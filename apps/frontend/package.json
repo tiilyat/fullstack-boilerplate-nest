@@ -1,5 +1,5 @@
 {
-  "name": "@fullstack-boilerplate/web",
+  "name": "@fullstack-boilerplate/frontend",
   "private": true,
   "type": "module",
   "imports": {
