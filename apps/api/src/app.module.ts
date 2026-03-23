@@ -1,5 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { appConfig } from './config/app.config';
@@ -8,8 +8,7 @@ import { TasksModule } from './tasks/tasks.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { PrismaModule } from './prisma.module';
-import { PrismaService } from './prisma.service';
-import { createAuth } from './lib/auth';
+import { auth } from './lib/auth';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
 @Module({
@@ -33,12 +32,7 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
       throttlers: [{ ttl: 60_000, limit: 60 }],
     }),
     PrismaModule,
-    AuthModule.forRootAsync({
-      inject: [PrismaService, ConfigService],
-      useFactory: (prisma: PrismaService, configService: ConfigService) => ({
-        auth: createAuth(prisma, configService.getOrThrow('app')),
-      }),
-    }),
+    AuthModule.forRoot({ auth }),
     HealthModule,
     TasksModule,
   ],
