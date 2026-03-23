@@ -13,3 +13,4 @@ __unconfig*
 todos.json
 .eslintcache
 .turbo
+.vitest-attachments

@@ -9,7 +9,9 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --bail=1 --passWithNoTests",
+    "test:unit": "vitest --project unit --passWithNoTests",
+    "test:browser": "vitest --project browser --passWithNoTests",
     "lint": "run-s lint:*",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint --fix --cache",
@@ -54,9 +56,11 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.4",
+    "@vitest/browser-playwright": "^4.1.0",
     "eslint": "^10.0.3",
     "eslint-plugin-oxlint": "~1.56.0",
     "jsdom": "^28.1.0",
+    "msw": "^2.12.14",
     "npm-run-all2": "^8.0.4",
     "oxlint": "~1.56.0",
     "prettier": "^3.8.1",
@@ -64,7 +68,8 @@
     "typescript": "^5.7.2",
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.0.5"
+    "vitest": "^4.1.0",
+    "vitest-browser-react": "^2.1.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
