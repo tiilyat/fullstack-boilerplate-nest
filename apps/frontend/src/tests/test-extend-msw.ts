@@ -8,7 +8,7 @@ export const test = testBase.extend<{
     // oxlint-disable-next-line no-empty-pattern
     async ({}, use) => {
       await worker.start({
-        onUnhandledRequest: 'bypass',
+        onUnhandledRequest: 'error',
       })
 
       await use(worker)

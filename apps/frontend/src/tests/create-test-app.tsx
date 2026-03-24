@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
 import { render } from 'vitest-browser-react'
-import { page } from 'vitest/browser'
 
 import { routeTree } from '../routeTree.gen'
 
@@ -11,13 +10,8 @@ type CreateTestAppOptions = {
 
 type TestApp = {
   container: Element
-  getByRole: typeof page.getByRole
-  getByText: typeof page.getByText
-  getByTestId: typeof page.getByTestId
-  getByLabelText: typeof page.getByLabelText
-  getByPlaceholder: typeof page.getByPlaceholder
   navigateTo: (path: string) => Promise<void>
-  cleanup: () => void
+  cleanup: () => Promise<void>
 }
 
 export async function createTestApp(options: CreateTestAppOptions = {}): Promise<TestApp> {
@@ -33,6 +27,9 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
   const history = createMemoryHistory({ initialEntries: [initialRoute] })
   const router = createRouter({ routeTree, history })
 
+  // Clear the query client cache before rendering
+  queryClient.clear()
+
   const screen = await render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -45,18 +42,13 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
     await router.navigate({ to: path })
   }
 
-  function cleanup() {
+  async function cleanup() {
+    await screen.unmount()
     queryClient.clear()
-    screen.unmount()
   }
 
   return {
     container: screen.container,
-    getByRole: page.getByRole.bind(page),
-    getByText: page.getByText.bind(page),
-    getByTestId: page.getByTestId.bind(page),
-    getByLabelText: page.getByLabelText.bind(page),
-    getByPlaceholder: page.getByPlaceholder.bind(page),
     navigateTo,
     cleanup,
   }
