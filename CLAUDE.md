@@ -1,52 +1,47 @@
-# CLAUDE.md — Fullstack Boilerplate
+# CLAUDE.md
 
-## Overview
+## Project Overview
 
-A modern fullstack TypeScript application built as a Turbo monorepo with:
+Fullstack monorepo: NestJS API + React (TanStack Router) frontend, managed by Turborepo and pnpm workspaces.
 
-- **Backend**: Hono API with PostgreSQL/Drizzle ORM and better-auth
-- **Frontend**: Vue 3 + Vite with Nuxt UI components
-- **Monorepo**: Turbo + pnpm workspaces
+## Architecture
 
 ```
-├── apps/
-│   ├── api/    # Backend (Hono + PostgreSQL)
-│   └── web/    # Frontend (Vue 3 + Vite)
+apps/
+├── api/              # NestJS backend (Prisma, PostgreSQL, better-auth)
+├── frontend/         # React 19 + Vite + TailwindCSS 4 + shadcn
 ```
 
-## Setup & Run
+Root-level:
 
-**Prerequisites**: Node.js 20.19+ or 22.12+, pnpm 10.11.0
+- `turbo.json` — task pipeline (dev, build, lint, type-check, test)
+- `docker-compose.yml` — PostgreSQL, MailHog, API, frontend
+- `.husky/pre-commit` — runs `pnpm lint` and `pnpm type-check`
+
+## Build & Run
 
 ```bash
 # Install dependencies
 pnpm install
 
-# Set up environment files
-cp apps/api/.env.example apps/api/.env
-# Edit apps/api/.env with your values (BETTER_AUTH_SECRET, etc.)
-
-# Run dev servers (both API and web)
+# Start all apps in dev mode (API :8000, frontend :3000)
 pnpm dev
 
-# Build all apps
+# Production build
 pnpm build
 
-# Run API only
-cd apps/api && pnpm dev
-
-# Run web only
-cd apps/web && pnpm dev
+# Docker (PostgreSQL + MailHog + API + frontend)
+docker compose up -d
 ```
 
-### Before Committing
+## Linting & Formatting
 
 ```bash
+# From root — runs lint in all apps via Turbo
 pnpm lint
 pnpm type-check
 ```
 
-## References
+## Key Conventions
 
-- See `apps/api/CLAUDE.md` for backend-specific details
-- See `apps/web/CLAUDE.md` for frontend-specific details
+- **Monorepo packages** are in `apps/*`; cross-references use `workspace:*` protocol

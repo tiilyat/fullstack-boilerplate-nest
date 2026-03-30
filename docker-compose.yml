@@ -38,32 +38,39 @@ services:
       retries: 5
     restart: unless-stopped
 
-  # Backend - Hono API
-  api:
+  # Backend
+  api-nest:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     ports:
-      - "8000:8000"
+      - "8001:8000"
     environment:
       - NODE_ENV=production
       - PORT=8000
-      - BETTER_AUTH_SECRET=05uslrTnOEH8fJ722coj/gHJLGAv3sLk/YwgauT/HvA=
-      - BETTER_AUTH_URL=http://localhost:8000
-      - BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:5173
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/app
-      - CORS_ALLOW_ORIGINS=http://localhost:5173
+      - SMTP_HOST=mailhog
+      - SMTP_PORT=1025
+      - SMTP_FROM=noreply@app.local
     env_file:
       - apps/api/.env
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
       interval: 30s
       timeout: 3s
       retries: 3
       start_period: 10s
+    restart: unless-stopped
+
+  # MailHog — local SMTP server with web UI
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
     restart: unless-stopped
 
 # Volumes for persistent data

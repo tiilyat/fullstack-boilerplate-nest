@@ -2,6 +2,8 @@ import { useDeferredValue, useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { AlertCircle, EllipsisVertical, Search, UserCheck, UserX } from 'lucide-react'
 
+import { PageHeader } from '#/components/page-header'
+import { PageLayout } from '#/components/page-layout'
 import { Alert, AlertDescription, AlertTitle } from '#/components/ui/alert'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
@@ -85,8 +87,9 @@ function UsersPage() {
   }
 
   return (
-    <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Users</h1>
+    <>
+      <PageHeader breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Users' }]} />
+      <PageLayout>
 
       {error && (
         <Alert variant="destructive">
@@ -142,7 +145,7 @@ function UsersPage() {
               <TableCell>{user.role}</TableCell>
               <TableCell>{user.emailVerified ? '\u2713' : '\u2717'}</TableCell>
               <TableCell>
-                <Badge variant={user.banned ? 'error' : 'success'}>
+                <Badge variant={user.banned ? 'destructive' : 'default'}>
                   {user.banned ? 'Banned' : 'Active'}
                 </Badge>
               </TableCell>
@@ -184,7 +187,8 @@ function UsersPage() {
       )}
 
       <ConfirmDialog {...dialogProps} />
-    </div>
+    </PageLayout>
+    </>
   )
 }
 

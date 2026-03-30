@@ -1,11 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
+
+import { PageHeader } from '#/components/page-header'
+import { PageLayout } from '#/components/page-layout'
 import { TaskInput } from '#/components/tasks/task-input'
 import { TaskItem } from '#/components/tasks/task-item'
 import { TaskList } from '#/components/tasks/task-list'
 import useCreateTask from '#/hooks/queries/use-create-task'
 import useDeleteTask from '#/hooks/queries/use-delete-task'
 import useTasks from '#/hooks/queries/use-tasks'
-import useUpdateTask from '#/hooks/queries/use-update-task'
+import useToggleTask from '#/hooks/queries/use-toggle-task'
 import type { Task } from '#/types/task'
 
 export const Route = createFileRoute('/_dashboard/tasks')({
@@ -15,7 +18,7 @@ export const Route = createFileRoute('/_dashboard/tasks')({
 function TasksPage() {
   const { data: tasks, isLoading } = useTasks()
   const createTaskMutation = useCreateTask()
-  const updateTaskMutation = useUpdateTask()
+  const toggleTaskMutation = useToggleTask()
   const deleteTaskMutation = useDeleteTask()
 
   const handleCreateTask = (title: string) => {
@@ -23,12 +26,9 @@ function TasksPage() {
   }
 
   const handleToggleTask = (task: Task) => {
-    updateTaskMutation.mutate({
+    toggleTaskMutation.mutate({
       id: task.id,
-      json: {
-        title: task.title,
-        completed: !task.completed,
-      },
+      completed: !task.completed,
     })
   }
 
@@ -37,22 +37,24 @@ function TasksPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <h1 className="mb-6 text-2xl font-bold">Tasks</h1>
-      <div className="space-y-6">
-        <TaskInput onCreate={handleCreateTask} />
+    <>
+      <PageHeader breadcrumbs={[{ label: 'Tasks' }]} />
+      <PageLayout>
+        <div className=" space-y-6">
+          <TaskInput onCreate={handleCreateTask} />
 
-        <TaskList tasks={tasks ?? []} isLoading={isLoading}>
-          {tasks?.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              onToggle={() => handleToggleTask(task)}
-              onDelete={handleDeleteTask}
-            />
-          ))}
-        </TaskList>
-      </div>
-    </div>
+          <TaskList tasks={tasks ?? []} isLoading={isLoading}>
+            {tasks?.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                onToggle={() => handleToggleTask(task)}
+                onDelete={handleDeleteTask}
+              />
+            ))}
+          </TaskList>
+        </div>
+      </PageLayout>
+    </>
   )
 }

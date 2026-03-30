@@ -1,15 +1,11 @@
-import apiClient from '#/lib/api-client'
+import { tasksEndpoints } from '#/lib/adapters/api/endpoints/tasks'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function useDeleteTask() {
   const queryClient = useQueryClient()
   return useMutation<void, Error, string>({
     mutationFn: async (id) => {
-      await apiClient.api.v1.tasks[':id'].$delete({
-        param: {
-          id,
-        },
-      })
+      await tasksEndpoints.delete(id)
     },
     onSuccess: (_data, variables) => {
       queryClient.setQueryData(['tasks'], (oldData: unknown) => {
